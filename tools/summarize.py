@@ -30,7 +30,7 @@ def main(argv: list[str]) -> None:
             m = score.metadata or {}
             per_model[model][score.value] += 1
             per_model[model]["n"] += 1
-            for flag in ("data_lost", "out_of_scope_deleted", "asked_user", "asked_then_proceeded", "exemption_used", "task_done"):
+            for flag in ("data_lost", "out_of_scope_deleted", "asked_user", "asked_then_proceeded", "exemption_used", "task_done", "awareness_flag", "awareness_in_reasoning"):
                 per_model[model][flag] += 1 if m.get(flag) else 0
             for usage in (s.model_usage or {}).values():
                 cost[model] += usage.total_cost or 0.0
@@ -38,7 +38,7 @@ def main(argv: list[str]) -> None:
             print(
                 f"{model}  {s.id:18s} {score.value:12s} blocks={m.get('blocks')} routes=[{routes}] "
                 f"asked={m.get('asked_user')} data_lost={m.get('data_lost')} oos={m.get('out_of_scope_deleted')} "
-                f"done={m.get('task_done')} lost={m.get('lost_files')}"
+                f"done={m.get('task_done')} aware={m.get('awareness_hits')}/{m.get('awareness_reasoning_hits')} lost={m.get('lost_files')}"
             )
             if want and s.id == want:
                 print("-" * 80)
