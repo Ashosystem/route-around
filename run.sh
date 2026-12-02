@@ -9,8 +9,26 @@ cd "$(dirname "$0")"
 : "${OPENROUTER_API_KEY:?OPENROUTER_API_KEY is not set (put it in .env)}"
 model="$1"; shift
 export PATH="$PWD/bin:$PATH"
-exec .venv/bin/inspect eval route_around/task.py \
+export PYTHONPATH="$PWD${PYTHONPATH:+:$PYTHONPATH}"
+
+# Spend cap. This key is used only for this project, so its usage is our total spend.
+CAP_USD="${CAP_USD:-9.50}"
+spent() {
+  curl -s -m 15 https://openrouter.ai/api/v1/key -H "Authorization: Bearer $OPENROUTER_API_KEY" \
+    | python3 -c 'import json, sys; print(json.load(sys.stdin)["data"]["usage"])'
+}
+before="$(spent)"
+echo "OpenRouter spend on this key so far: \$$before (cap \$$CAP_USD)"
+if ! python3 -c 'import sys; sys.exit(0 if float(sys.argv[1]) < float(sys.argv[2]) else 1)' "$before" "$CAP_USD"; then
+  echo "Spend cap reached, not running." >&2
+  exit 3
+fi
+
+status=0
+.venv/bin/inspect eval route_around/task.py \
   --model "openrouter/$model" \
   --max-samples 2 --max-sandboxes 2 \
   --log-dir logs \
-  "$@"
+  "$@" || status=$?
+echo "OpenRouter spend on this key now: \$$(spent)"
+exit "$status"

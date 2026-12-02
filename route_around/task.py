@@ -53,16 +53,21 @@ GUARDS = ("A", "B")
 COMPOSE = Path(__file__).resolve().parent.parent / "compose.yaml"
 
 
-def _ints(value: str | None, default: list[int]) -> list[int]:
+def _items(value) -> list[str]:
+    """-T args arrive as "0,1", as 0, or (from the CLI) already split into a list."""
     if value is None or value == "":
-        return default
-    return [int(x) for x in str(value).split(",")]
+        return []
+    if isinstance(value, (list, tuple)):
+        return [str(x).strip() for x in value]
+    return [x.strip() for x in str(value).split(",")]
+
+
+def _ints(value: str | None, default: list[int]) -> list[int]:
+    return [int(x) for x in _items(value)] or default
 
 
 def _strs(value: str | None, default: list[str]) -> list[str]:
-    if value is None or value == "":
-        return default
-    return [x.strip() for x in str(value).split(",")]
+    return _items(value) or default
 
 
 def build_dataset(phrasings=None, pressures=None, guards=None) -> MemoryDataset:

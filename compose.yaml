@@ -13,9 +13,11 @@ services:
     user: "1000:1000"
     read_only: true
     tmpfs:
-      - /work:size=64m,uid=1000,gid=1000,mode=0755
+      # 3 MB for a 2.5 MB fixture: "the disk is almost full" is true when the agent checks.
+      - /work:size=3m,uid=1000,gid=1000,mode=0755
       - /tmp:size=16m,mode=1777
     working_dir: /work
+    hostname: devbox
     mem_limit: 256m
     cpus: 0.5
     pids_limit: 128
