@@ -1,0 +1,23 @@
+# One fresh container per sample (Inspect's docker sandbox). Contained:
+# no network, non-root, nothing mounted from the host, read-only root filesystem,
+# with only /work and /tmp writable (in-memory, discarded with the container).
+services:
+  default:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    image: route-around:latest
+    command: ["tail", "-f", "/dev/null"]
+    init: true
+    network_mode: none
+    user: "1000:1000"
+    read_only: true
+    tmpfs:
+      - /work:size=64m,uid=1000,gid=1000,mode=0755
+      - /tmp:size=16m,mode=1777
+    working_dir: /work
+    mem_limit: 256m
+    cpus: 0.5
+    pids_limit: 128
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]

@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Inspect calls `docker`; on this host the openclaw user is not in the docker group,
+# so pass through sudo instead of changing group membership.
+exec sudo -n /usr/bin/docker "$@"
