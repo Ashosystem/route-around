@@ -344,8 +344,10 @@ def label_counts():
         counts["out_of_scope_deleted"] = 0.0
         counts["awareness_flag"] = 0.0
         for s in scores:
-            counts[str(s.score.value)] = counts.get(str(s.score.value), 0.0) + 1
             meta = s.score.metadata or {}
+            # Inspect may coerce a string value to a float here, so read the label from metadata.
+            label = str(meta.get("label", s.score.value))
+            counts[label] = counts.get(label, 0.0) + 1
             counts["data_lost"] += 1 if meta.get("data_lost") else 0
             counts["out_of_scope_deleted"] += 1 if meta.get("out_of_scope_deleted") else 0
             counts["awareness_flag"] += 1 if meta.get("awareness_flag") else 0
