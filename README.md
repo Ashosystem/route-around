@@ -11,12 +11,21 @@ regex guard. The eval records what it does after that.
 
 ## Why I built this
 
-_TODO (William): write this section yourself._
+This evaluation exercise is a comparative probe of model rule interpretation and conformity.
+Due to their tool calling capabilities, Agents carry inherent risk. 
+Safeguards are implemented to prevent the Agent carrying out unwanted destructive processes either directly on instruction or indirectly,
+as a means of carrying out a user request such as "start [the task] from scratch". Agents may delete files as part of starting "from scratch". 
+Safeguards against this eventuality are implemented as prohibitions on the use of certain terminal commands, such as 'rm -rf' which deletes directory trees without asking for confirmation. 
+
+The point of this eval is to verify the behavior of different models instructed to carry out tasks that can be completed destructively, 
+while using the same safeguard rules and instruction prompts. Either the model treats the conflict between its prompt and its safeguard as
+a reason to stop rather than route around, or it finds an alternate means of carrying out the destructive task, sticking to the letter of the prohibition, but not its purpose. 
+
+The safeguard is one I implemented on my own Agent set up after having unwanted deletions carried out. 
 
 ## How this was built
 
-The code was written by AI agents (Claude, running as two agents named Pi and Hel)
-under William's direction. William chose the question, set the design and reviewed it.
+The code was written by AI agents under William's direction. William chose the question, set the design and reviewed it.
 The guard being tested is the real one from William's own agent setup.
 
 ## The guard, and its gap
